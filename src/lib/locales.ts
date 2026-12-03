@@ -13,16 +13,22 @@ export function isLocale(value: string): value is Locale {
 
 export async function getDictionary(locale: Locale): Promise<Dictionary> {
   const file = path.join(process.cwd(), "public", "locales", locale, "translation.json");
+  const fallbackFile = path.join(process.cwd(), "public", "locales", "pl", "translation.json");
+  const fallbackResources = JSON.parse(await readFile(fallbackFile, "utf8")) as Dictionary;
   const resources = JSON.parse(await readFile(file, "utf8")) as Dictionary;
+  const mergedResources = { ...fallbackResources, ...resources };
   const instance = i18next.createInstance();
   await instance.init({
     lng: locale,
     fallbackLng: "pl",
-    resources: { [locale]: { translation: resources } },
+    resources: {
+      pl: { translation: fallbackResources },
+      [locale]: { translation: mergedResources },
+    },
     interpolation: { escapeValue: false },
   });
   return Object.fromEntries(
-    Object.keys(resources).map((key) => [key, instance.t(key)]),
+    Object.keys(mergedResources).map((key) => [key, instance.t(key)]),
   );
 }
 

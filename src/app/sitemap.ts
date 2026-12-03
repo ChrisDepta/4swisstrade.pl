@@ -3,7 +3,7 @@ import { locales } from "@/lib/locales";
 import { localizedPath, pageSlugs } from "@/lib/routing";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://4swisstrade.pl";
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.4swisstrade.pl";
   const paths = ["", ...pageSlugs];
   return locales.flatMap((locale) => paths.map((path) => ({
     url: `${baseUrl}${localizedPath(locale, path)}`,

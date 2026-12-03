@@ -14,6 +14,8 @@ const languageNames: Record<Locale, string> = { pl: "PL", uk: "UA", ru: "RU", en
 
 export function SiteShell({ locale, dictionary, children }: { locale: Locale; dictionary: Dictionary; children: React.ReactNode }) {
   const [logo, setLogo] = useState("/images/logoBlack.png");
+  const [languageOpen, setLanguageOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const updateLogo = () => {
@@ -29,8 +31,25 @@ export function SiteShell({ locale, dictionary, children }: { locale: Locale; di
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const closeMenus = () => {
+      setLanguageOpen(false);
+      setMobileMenuOpen(false);
+    };
+
+    const handlePointerDown = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target || !target.closest("[data-nav-menu='true']")) {
+        closeMenus();
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, []);
+
   const links = [
-    ["services", "serwis"], ["machines", "ekspresy"], ["about", "o-nas"], ["contact", "kontakt"],
+    ["services", "serwis"], ["machines", "ekspresy"], ["coffee", "kawa"], ["about", "o-nas"], ["contact", "kontakt"],
   ] as const;
   const accessibilityLabels: Partial<AccessibilityLabels> = {};
   for (const key of Object.keys(defaultAccessibilityLabels) as (keyof AccessibilityLabels)[]) {
@@ -49,20 +68,20 @@ export function SiteShell({ locale, dictionary, children }: { locale: Locale; di
           </nav>
           <div className="flex items-center gap-2">
             <Link href="https://www.ncoffee.pl" className="focus-ring shop-link hidden items-center gap-2 sm:flex">{dictionary["nav.shop"]}<ArrowUpRight size={15}/></Link>
-            <details className="relative">
-              <summary className="focus-ring grid h-10 cursor-pointer list-none place-items-center border hairline px-3 text-xs font-bold">{languageNames[locale]}</summary>
-              <div className="absolute right-0 mt-2 grid min-w-28 border hairline bg-surface p-2 shadow-xl">
-                {(Object.keys(languageNames) as Locale[]).map((item) => <Link key={item} href={localizedPath(item)} className="px-3 py-2 text-xs hover:bg-black/5 dark:hover:bg-white/5">{languageNames[item]}</Link>)}
-              </div>
-            </details>
+            <div className="relative" data-nav-menu="true">
+              <button type="button" aria-expanded={languageOpen} aria-label="Select language" onClick={(event) => { event.stopPropagation(); setLanguageOpen((open) => !open); }} className="focus-ring grid h-10 cursor-pointer place-items-center border hairline px-3 text-xs font-bold">{languageNames[locale]}</button>
+              {languageOpen && <div className="absolute right-0 mt-2 grid min-w-28 border hairline bg-surface p-2 shadow-xl" data-nav-menu="true">
+                {(Object.keys(languageNames) as Locale[]).map((item) => <Link key={item} href={localizedPath(item)} onClick={(event) => { event.stopPropagation(); setLanguageOpen(false); }} className="px-3 py-2 text-xs hover:bg-black/5 dark:hover:bg-white/5">{languageNames[item]}</Link>)}
+              </div>}
+            </div>
             <ThemeToggle darkLabel={dictionary["theme.dark"]} lightLabel={dictionary["theme.light"]}/>
-            <details className="relative lg:hidden">
-              <summary className="focus-ring grid size-10 cursor-pointer list-none place-items-center border hairline"><Menu size={18}/></summary>
-              <nav className="absolute right-0 mt-2 grid w-56 border hairline bg-surface p-3 text-sm shadow-xl">
-                {links.map(([key, path]) => <Link key={key} href={localizedPath(locale, path)} className="p-3 hover:bg-black/5 dark:hover:bg-white/5">{dictionary[`nav.${key}`]}</Link>)}
-                <Link href="https://www.ncoffee.pl" className="p-3 font-bold text-[#d9212e]">{dictionary["nav.shop"]}</Link>
-              </nav>
-            </details>
+            <div className="relative lg:hidden" data-nav-menu="true">
+              <button type="button" aria-expanded={mobileMenuOpen} aria-label="Open menu" onClick={(event) => { event.stopPropagation(); setMobileMenuOpen((open) => !open); }} className="focus-ring grid size-10 cursor-pointer place-items-center border hairline"><Menu size={18}/></button>
+              {mobileMenuOpen && <nav className="absolute right-0 mt-2 grid w-56 border hairline bg-surface p-3 text-sm shadow-xl" data-nav-menu="true">
+                {links.map(([key, path]) => <Link key={key} href={localizedPath(locale, path)} onClick={(event) => { event.stopPropagation(); setMobileMenuOpen(false); }} className="p-3 hover:bg-black/5 dark:hover:bg-white/5">{dictionary[`nav.${key}`]}</Link>)}
+                <Link href="https://www.ncoffee.pl" onClick={(event) => { event.stopPropagation(); setMobileMenuOpen(false); }} className="p-3 font-bold text-[#d9212e]">{dictionary["nav.shop"]}</Link>
+              </nav>}
+            </div>
           </div>
         </div>
       </header>

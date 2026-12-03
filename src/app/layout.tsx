@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: { default: "4 Swiss Trade – ekspresy i serwis 4Swiss", template: "%s | 4 Swiss Trade" },
   description: "Ekspresy 4Swiss, dobór urządzeń oraz autoryzowany serwis. Sprzedaż w ncoffee.pl i profesjonalne zgłoszenia serwisowe w cafixo.pl.",
   robots: { index: true, follow: true },
+  icons: { icon: "/images/favicon.png", apple: "/images/favicon.png" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

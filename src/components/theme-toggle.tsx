@@ -10,6 +10,9 @@ export function ThemeToggle({ darkLabel, lightLabel }: { darkLabel: string; ligh
     const useDark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
     document.documentElement.classList.toggle("dark", useDark);
     Promise.resolve().then(() => setDark(useDark));
+    const observer = new MutationObserver(() => setDark(document.documentElement.classList.contains("dark")));
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
   }, []);
   const toggle = () => {
     const value = !dark;

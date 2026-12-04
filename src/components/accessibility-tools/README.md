@@ -17,7 +17,7 @@ ancestors. Render the application's header, main content and footer as children.
 The component's CSS must be processed by the host application's bundler.
 `storageKey` identifies the browser's saved settings. `brand` and the optional
 `labels` object customize the panel; `AccessibilityLabels` describes the labels.
-Polish labels are the default. `legacyStoragePrefix` optionally migrates the
+English labels are the default; the host supplies localized labels. `legacyStoragePrefix` optionally migrates the
 previous `-font-scale`, `-large-text`, `-high-contrast`, `-reduce-motion` and
 `-invert-colors` keys when no settings exist under `storageKey`.
 

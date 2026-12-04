@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, Menu } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { Dictionary, Locale } from "@/lib/locales";
 import { localizedPath } from "@/lib/routing";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -16,6 +16,8 @@ export function SiteShell({ locale, dictionary, children }: { locale: Locale; di
   const [logo, setLogo] = useState("/images/logoBlack.png");
   const [languageOpen, setLanguageOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const menuId = useId();
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const updateLogo = () => {
@@ -30,6 +32,18 @@ export function SiteShell({ locale, dictionary, children }: { locale: Locale; di
 
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        if (mobileMenuOpen) menuButtonRef.current?.focus();
+        setMobileMenuOpen(false);
+        setLanguageOpen(false);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     const closeMenus = () => {
@@ -66,8 +80,9 @@ export function SiteShell({ locale, dictionary, children }: { locale: Locale; di
           <nav className="hidden items-center gap-6 text-sm font-semibold lg:flex" aria-label={dictionary["nav.menu"] ?? "Menu"}>
             {links.map(([key, path]) => <Link key={key} href={localizedPath(locale, path)} className="focus-ring transition-colors hover:text-[#d9212e]">{dictionary[`nav.${key}`]}</Link>)}
           </nav>
-          <div className="flex items-center gap-2">
-            <Link href="https://www.ncoffee.pl" className="focus-ring shop-link hidden items-center gap-2 sm:flex">{dictionary["nav.shop"]}<ArrowUpRight size={15}/></Link>
+          <div className="hidden items-center gap-2 lg:flex">
+            <a href="https://cafixo.pl/services" className="focus-ring service-link">{dictionary["nav.orderService"]}<ArrowUpRight size={15}/></a>
+            <a href="https://www.ncoffee.pl" className="focus-ring shop-link">{dictionary["nav.shop"]}<ArrowUpRight size={15}/></a>
             <div className="relative" data-nav-menu="true">
               <button type="button" aria-expanded={languageOpen} aria-label={dictionary["nav.language"] ?? "Select language"} onClick={(event) => { event.stopPropagation(); setLanguageOpen((open) => !open); }} className="focus-ring grid h-10 cursor-pointer place-items-center border hairline px-3 text-xs font-bold">{languageNames[locale]}</button>
               {languageOpen && <div className="absolute right-0 mt-2 grid min-w-28 border hairline bg-surface p-2 shadow-xl" data-nav-menu="true">
@@ -75,12 +90,29 @@ export function SiteShell({ locale, dictionary, children }: { locale: Locale; di
               </div>}
             </div>
             <ThemeToggle darkLabel={dictionary["theme.dark"]} lightLabel={dictionary["theme.light"]}/>
-            <div className="relative lg:hidden" data-nav-menu="true">
-              <button type="button" aria-expanded={mobileMenuOpen} aria-label={dictionary["nav.menu"] ?? "Open menu"} onClick={(event) => { event.stopPropagation(); setMobileMenuOpen((open) => !open); }} className="focus-ring grid size-10 cursor-pointer place-items-center border hairline"><Menu size={18}/></button>
-              {mobileMenuOpen && <nav className="absolute right-0 mt-2 grid w-56 border hairline bg-surface p-3 text-sm shadow-xl" data-nav-menu="true">
-                {links.map(([key, path]) => <Link key={key} href={localizedPath(locale, path)} onClick={(event) => { event.stopPropagation(); setMobileMenuOpen(false); }} className="p-3 hover:bg-black/5 dark:hover:bg-white/5">{dictionary[`nav.${key}`]}</Link>)}
-              </nav>}
-            </div>
+          </div>
+          <div className="relative lg:hidden" data-nav-menu="true">
+            <button ref={menuButtonRef} type="button" aria-expanded={mobileMenuOpen} aria-controls={menuId} aria-label={mobileMenuOpen ? dictionary["nav.closeMenu"] : dictionary["nav.openMenu"]} onClick={() => { setMobileMenuOpen((open) => !open); setLanguageOpen(false); }} className="focus-ring mobile-menu-trigger">
+              {mobileMenuOpen ? <X size={20} aria-hidden="true"/> : <Menu size={20} aria-hidden="true"/>}
+            </button>
+            <nav id={menuId} aria-label={dictionary["nav.menu"]} aria-hidden={!mobileMenuOpen} inert={!mobileMenuOpen} className={`mobile-menu${mobileMenuOpen ? " is-open" : ""}`}>
+              <div className="mobile-menu-actions">
+                <a href="https://cafixo.pl/services" className="focus-ring service-link">{dictionary["nav.orderService"]}<ArrowUpRight size={15}/></a>
+                <a href="https://www.ncoffee.pl" className="focus-ring shop-link">{dictionary["nav.shop"]}<ArrowUpRight size={15}/></a>
+              </div>
+              <div className="mobile-menu-links">
+                {links.map(([key, path]) => <Link key={key} href={localizedPath(locale, path)} onClick={() => setMobileMenuOpen(false)} className="focus-ring mobile-menu-link">{dictionary[`nav.${key}`]}<ArrowUpRight size={16} aria-hidden="true"/></Link>)}
+              </div>
+              <div className="mobile-menu-settings">
+                <div className="mobile-language">
+                  <button type="button" aria-expanded={languageOpen} aria-label={dictionary["nav.language"]} onClick={() => setLanguageOpen((open) => !open)} className="focus-ring mobile-language-button">{dictionary["nav.language"]} <span>{languageNames[locale]}</span></button>
+                  {languageOpen && <div className="mobile-language-options">
+                    {(Object.keys(languageNames) as Locale[]).map((item) => <Link key={item} href={localizedPath(item)} onClick={() => { setLanguageOpen(false); setMobileMenuOpen(false); }} className="focus-ring" aria-current={item === locale ? "true" : undefined}>{languageNames[item]}</Link>)}
+                  </div>}
+                </div>
+                <ThemeToggle darkLabel={dictionary["theme.dark"]} lightLabel={dictionary["theme.light"]}/>
+              </div>
+            </nav>
           </div>
         </div>
       </header>

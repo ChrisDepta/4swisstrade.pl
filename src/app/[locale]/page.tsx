@@ -19,7 +19,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <h1 className="display max-w-3xl text-6xl leading-[.92] sm:text-7xl lg:text-[7rem]">{d["home.title"]}</h1>
           <p className="mt-9 max-w-xl text-base leading-8 text-white/65 md:text-lg">{d["home.text"]}</p>
           <div className="mt-10 flex flex-wrap gap-3">
-            <Link href={localizedPath(locale, "serwis")} className="button-primary">{d["home.primary"]}<ArrowRight size={17}/></Link>
+            <a href="https://cafixo.pl/services" className="button-primary">{d["nav.orderService"]}<ArrowRight size={17}/></a>
           </div>
         </div>
         <div className="absolute bottom-8 left-5 flex items-center gap-3 text-xs tracking-widest text-white/50"><ArrowDown size={14}/><span>{d["brand"]} / {new Date().getFullYear()}</span></div>
